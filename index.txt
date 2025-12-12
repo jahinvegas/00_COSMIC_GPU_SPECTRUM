@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Cosmic GPU Spectrum – Single-File Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    /* --------------  COSMIC LOOK & FEEL  -------------- */
+    :root{
+      --bg:#00060a;
+      --neon:#00fff7;
+      --magenta:#ff2dff;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:"Inter",system-ui,Segoe UI,Roboto,Arial;
+      background: radial-gradient(800px 400px at 10% 10%, rgba(0,30,60,0.14), transparent), var(--bg);
+      color:#e6feff; -webkit-font-smoothing:antialiased; overflow:hidden;
+    }
+    #bg-root{position:fixed;inset:0;z-index:0;pointer-events:none}
+    .ui{position:relative;z-index:10;padding:28px;min-height:100vh;display:flex;flex-direction:column}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:12px;margin:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(0,255,220,0.04);backdrop-filter:blur(6px);width:calc(100% - 48px)}
+    .brand h1{font-family:Oxanium,sans-serif;font-weight:700;font-size:20px;background:linear-gradient(90deg,var(--neon),var(--magenta));-webkit-background-clip:text;color:transparent}
+    main{flex:1;overflow:auto;padding:36px 12px}
+    .card{background: linear-gradient(180deg, rgba(3,6,12,0.6), rgba(6,8,14,0.38));border:1px solid rgba(0,255,220,0.045);border-radius:12px;padding:22px;margin-bottom:20px;max-width:1100px;box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+    h2{font-family:Oxanium,sans-serif;margin-bottom:8px;font-size:28px}
+    p.lead{color:#c9fdf8;opacity:0.95;line-height:1.6}
+    code{background:rgba(0,255,220,0.12);padding:2px 4px;border-radius:4px}
+    .controls{position:fixed;right:18px;top:84px;z-index:30;display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:10px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.02);backdrop-filter:blur(6px)}
+    button{padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);color:var(--neon);cursor:pointer;font-weight:600}
+    button:hover{box-shadow:0 0 12px var(--neon)}
+    label{font-size:12px;color:#bffefe;display:flex;gap:6px;align-items:center}
+    .hint{position:fixed;left:18px;bottom:18px;padding:8px 12px;border-radius:8px;background:rgba(0,0,0,0.45);color:#bffefe;border:1px solid rgba(255,255,255,0.02);z-index:30;font-size:13px}
+    footer{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;background:transparent;color:#9ff6f1;font-size:12px;z-index:30}
+    #dropzone{margin-top:12px;padding:12px;border:2px dashed var(--neon);border-radius:8px;text-align:center;font-size:14px}
+    #dropzone input[type=file]{display:none}
+    @media (max-width:720px){
+      .controls{right:8px;top:auto;bottom:84px}
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-root" aria-hidden="true"></div>
+
+  <div class="ui" role="application" aria-label="Cosmic GPU Spectrum Emitter">
+    <header>
+      <div class="brand" role="banner">
+        <h1>Cosmic Comedy Rap — Spectral GPU Emitter</h1>
+        <p id="sysclock">SYNTH TIME: <span>--</span></p>
+      </div>
+      <nav aria-label="top nav">
+        <a href="#terminal" style="color:#9ff6f1;font-weight:700;text-decoration:none">TERMINAL</a>
+        <a href="#manual" style="color:#9ff6f1;font-weight:700;text-decoration:none;margin-left:12px">MANUAL</a>
+      </nav>
+    </header>
+
+    <main id="terminal">
+      <section class="card">
+        <h2>GPU Spectrum Particles</h2>
+        <p class="lead">Every particle is mapped to a live FFT bin. The vertex shader runs entirely on the GPU → 60 fps.</p>
+        <p class="lead">Quick-start: press "Enable Mic" or drop an MP3 into the zone below.</p>
+        <div id="dropzone">Drop MP3 here or <label><input type="file" id="audioFile" accept="audio/*"/>browse</label></div>
+        <audio id="music" controls style="width:100%;margin-top:12px;"></audio>
+      </section>
+
+      <section class="card">
+        <h2>Performance</h2>
+        <p class="lead">Tick "Low particles" if the frame-rate drops. All computation stays on the GPU.</p>
+      </section>
+
+      <section id="manual" class="card">
+        <h2>User Manual</h2>
+        <p class="lead"><strong>Keyboard:</strong> A = enable audio &nbsp;|&nbsp; B = toggle bloom &nbsp;|&nbsp; C = clear bursts</p>
+        <p class="lead"><strong>Mouse:</strong> click anywhere to spawn colourful bursts.</p>
+        <p class="lead"><strong>Mobile:</strong> tap controls; lower particle count for 60 fps.</p>
+        <p class="lead"><strong>Tip:</strong> use a local MP3 for zero-latency reaction.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- FLOATING CONTROLS -->
+  <div class="controls" role="region" aria-label="Particle controls">
+    <button id="btn-audio">Enable Mic</button>
+    <button id="btn-bloom">Bloom: ON</button>
+    <label><input type="checkbox" id="lowp"/> Low particles</label>
+    <button id="btn-clear">Clear Bursts</button>
+  </div>
+
+  <div class="hint">Click anywhere to spawn bursts • Use audio for spectrum-driven emitter</div>
+  <footer>© <span id="year"></span> Cosmic Comedy Rap – ULTRA SIM</footer>
+
+  <!-- ===============  THREE.JS ES MODULE CDN  =============== -->
+  <script type="importmap">{"imports":{
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }}</script>
+
+  <!-- ===============  APPLICATION CODE  =============== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    /* ---------- CONFIG ---------- */
+    const MAX_PARTICLES = 60000;
+    let PARTICLE_COUNT = Math.min(32000, Math.round((innerWidth * innerHeight) / 2000));
+    const BANDS = 128;
+
+    /* ---------- RENDERER / SCENE / CAMERA ---------- */
+    const container = document.getElementById('bg-root');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 5000);
+    camera.position.z = 420;
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.0, 0.6, 0.2);
+    composer.addPass(bloomPass);
+
+    addEventListener('resize', () => {
+      renderer.setSize(innerWidth, innerHeight);
+      composer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+    });
+
+    /* ---------- AUDIO ---------- */
+    let audioCtx, analyser, freqArray;
+    const initAudio = () => {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      freqArray = new Uint8Array(analyser.frequencyBinCount);
+    };
+    const attachMic = async () => {
+      initAudio();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const src = audioCtx.createMediaStreamSource(stream);
+      src.connect(analyser);
+    };
+    const attachElement = (el) => {
+      initAudio();
+      const src = audioCtx.createMediaElementSource(el);
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      el.onplay = () => requestAnimationFrame(updateAudio);
+    };
+    const updateAudio = () => {
+      if (!analyser) return;
+      analyser.getByteFrequencyData(freqArray);
+      if (particleMat) {
+        const avg = freqArray.slice(0, 64).reduce((a, b) => a + b) / 64 / 255;
+        particleMat.uniforms.audioScale.value = 0.8 + avg * 3.5;
+        particleMat.uniforms.pointSize.value = 0.9 + avg * 2.2;
+        bloomPass.strength = 0.6 + avg * 2.4;
+        bloomPass.radius = 0.4 + avg * 0.9;
+      }
+      requestAnimationFrame(updateAudio);
+    };
+
+    /* ---------- GPU PARTICLES ---------- */
+    let particles, particleMat, audioTex;
+    const createParticles = (count = PARTICLE_COUNT) => {
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const band = new Float32Array(count);
+      const seed = new Float32Array(count);
+      const size = new Float32Array(count);
+      const color = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const r = 40 + Math.random() * 220, a = Math.random() * Math.PI * 2;
+        pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = (Math.random() - 0.5) * 120; pos[i * 3 + 2] = Math.sin(a) * r;
+        band[i] = Math.floor(Math.random() * BANDS);
+        seed[i] = Math.random() * 10;
+        size[i] = 1.8 + Math.random() * 6.2;
+        const c = new THREE.Color().setHSL(0.55 + Math.random() * 0.2, 0.9, 0.55);
+        color[i * 3] = c.r; color[i * 3 + 1] = c.g; color[i * 3 + 2] = c.b;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('band', new THREE.BufferAttribute(band, 1));
+      geo.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
+      geo.setAttribute('sizeAttr', new THREE.BufferAttribute(size, 1));
+      geo.setAttribute('baseColor', new THREE.BufferAttribute(color, 3));
+
+      audioTex = new THREE.DataTexture(new Uint8Array(BANDS * 4), BANDS, 1, THREE.RGBAFormat);
+      audioTex.needsUpdate = true;
+
+      particleMat = new THREE.ShaderMaterial({
+        uniforms: {
+          audioTex: { value: audioTex },
+          time: { value: 0 },
+          audioScale: { value: 1 },
+          pointSize: { value: 1.2 },
+          numBands: { value: BANDS }
+        },
+        vertexShader: `
+          attribute float band; attribute float seed; attribute float sizeAttr; attribute vec3 baseColor;
+          uniform sampler2D audioTex; uniform float time; uniform float audioScale; uniform float pointSize; uniform float numBands;
+          varying vec3 vColor;
+          void main(){
+            float amp = texture2D(audioTex, vec2(band/max(1.0,numBands-1.0),0.5)).r;
+            float wig = sin(time*.8+seed*3.1415)*.6+.6;
+            vec3 dir = normalize(position+vec3(seed*.1,seed*.2,seed*.05));
+            vec3 pos = position + dir * amp * audioScale * (30.+seed*90.) * wig;
+            vec4 mv = modelViewMatrix * vec4(pos,1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = pointSize * sizeAttr * (150./-mv.z) * (.8+amp*3.);
+            vColor = mix(baseColor,vec3(.15+amp*1.25,.9,1.),.55+amp*.45);
+          }`,
+        fragmentShader: `
+          varying vec3 vColor; void main(){
+            vec2 uv = gl_PointCoord-.5; float d = length(uv);
+            float a = 1.-smoothstep(.35,.5,d);
+            gl_FragColor = vec4(vColor*(.6+a*.8),a);
+          }`,
+        transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      particles = new THREE.Points(geo, particleMat);
+      scene.add(particles);
+    };
+    createParticles(PARTICLE_COUNT);
+
+    /* ---------- BURSTS ---------- */
+    const bursts = [];
+    const spawnBurst = (x, y) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const vec = new THREE.Vector3(
+        ((x - rect.left) / rect.width) * 2 - 1,
+        -((y - rect.top) / rect.height) * 2 + 1,
+        0.5
+      ).unproject(camera);
+      const count = 200;
+      const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const vel = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const size = new Float32Array(count);
+      const c = new THREE.Color();
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = vec.x; pos[i * 3 + 1] = vec.y; pos[i * 3 + 2] = vec.z;
+        const speed = 1.2 + Math.random() * 6;
+        const theta = Math.random() * Math.PI * 2, phi = Math.acos(Math.random() * 2 - 1);
+        vel[i * 3] = Math.sin(phi) * Math.cos(theta) * speed;
+        vel[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * speed;
+        vel[i * 3 + 2] = Math.cos(phi) * speed * 0.8;
+        c.setHSL(0.55 + Math.random() * 0.2, 0.9, 0.55);
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+        size[i] = 3 + Math.random() * 6;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('velocity', new THREE.BufferAttribute(vel, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
+      const mat = new THREE.PointsMaterial({ size: 6, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+      const pts = new THREE.Points(geo, mat);
+      pts.userData = { birth: performance.now(), life: 1400 };
+      scene.add(pts);
+      bursts.push(pts);
+    };
+    const updateBursts = (dt) => {
+      const now = performance.now();
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const p = bursts[i], g = p.geometry;
+        const pos = g.getAttribute('position');
+        const vel = g.getAttribute('velocity');
+        const size = g.getAttribute('size');
+        for (let j = 0; j < pos.count; j++) {
+          pos.array[j * 3] += vel.array[j * 3] * dt * 0.06;
+          pos.array[j * 3 + 1] += vel.array[j * 3 + 1] * dt * 0.06;
+          pos.array[j * 3 + 2] += vel.array[j * 3 + 2] * dt * 0.06;
+          vel.array[j * 3] *= 0.995; vel.array[j * 3 + 1] *= 0.995; vel.array[j * 3 + 2] *= 0.995;
+          size.array[j] *= 0.998;
+        }
+        pos.needsUpdate = true; vel.needsUpdate = true; size.needsUpdate = true;
+        const age = now - p.userData.birth;
+        p.material.opacity = Math.max(0.02, 1 - age / 1900);
+        if (age > 1900) {
+          scene.remove(p); g.dispose(); p.material.dispose();
+          bursts.splice(i, 1);
+        }
+      }
+    };
+
+    /* ---------- ANIMATION LOOP ---------- */
+    let last = performance.now();
+    function animate(now) {
+      const dt = Math.min(40, now - last); last = now; const t = now * 0.001;
+      if (particleMat) particleMat.uniforms.time.value = t;
+      if (particles) particles.rotation.y = t * 0.12;
+      updateBursts(dt);
+      composer.render();
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    /* ---------- UI HOOKS ---------- */
+    document.getElementById('btn-audio').onclick = attachMic;
+    document.getElementById('btn-bloom').onclick = (e) => {
+      bloomEnabled = !bloomEnabled;
+      bloomPass.enabled = bloomEnabled;
+      e.target.textContent = `Bloom: ${bloomEnabled ? 'ON' : 'OFF'}`;
+    };
+    document.getElementById('lowp').onchange = (e) => {
+      const low = e.target.checked;
+      const n = low ? Math.max(2000, Math.round(PARTICLE_COUNT * 0.18)) : Math.min(32000, MAX_PARTICLES);
+      if (n !== PARTICLE_COUNT) {
+        scene.remove(particles);
+        particleMat.dispose();
+        particles.geometry.dispose();
+        PARTICLE_COUNT = n;
+        createParticles(PARTICLE_COUNT);
+      }
+    };
+    document.getElementById('btn-clear').onclick = () => {
+      for (const p of bursts.slice()) {
+        scene.remove(p); p.geometry.dispose(); p.material.dispose();
+      }
+      bursts.length = 0;
+    };
+    addEventListener('click', (e) => spawnBurst(e.clientX, e.clientY));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'a') attachMic();
+      if (e.key === 'b') document.getElementById('btn-bloom').click();
+      if (e.key === 'c') document.getElementById('btn-clear').click();
+    });
+
+    /* ---------- DRAG-DROP AUDIO ---------- */
+    const drop = document.getElementById('dropzone');
+    const fileIn = document.getElementById('audioFile');
+    drop.addEventListener('dragover', (e) => e.preventDefault());
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('audio/')) loadFile(file);
+    });
+    fileIn.onchange = (e) => loadFile(e.target.files[0]);
+    function loadFile(file) {
+      const url = URL.createObjectURL(file);
+      const el = document.getElementById('music');
+      el.src = url;
+      el.play();
+      attachElement(el);
+    }
+
+    /* ---------- MISC ---------- */
+    document.getElementById('year').textContent = new Date().getFullYear();
+    setInterval(() => {
+      document.querySelector('#sysclock span').textContent = new Date().toLocaleString();
+    }, 1000);
+  </script>
+</body>
+</html>
